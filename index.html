@@ -214,8 +214,9 @@ function ilusDe(en,eq){
   if(/Lying Leg Curl|Standing Leg Curl|Machine Glute/.test(en))return 'mesa';
   if(/Calf Raise/.test(en)&&eq==='maquina')return 'panturrilha';
   if(/Pec Fly|Reverse Fly/.test(en)&&eq==='maquina')return 'peck';
+  if(/Back Extension/.test(en))return 'hiper';
+  if(/Pulldown|Assisted Pull Up/.test(en))return 'puxada';
   if(eq==='maquina')return 'maquina';
-  if(/Lat Pulldown|Straight Arm Pulldown/.test(en))return 'puxada';
   if(eq==='cabo')return 'polia';
   if(/Pull Up|Chin Up|Hanging/.test(en))return 'barrafixa';
   if(/Bench Dip/.test(en))return 'banco';if(/Dip/.test(en))return 'paralelas';
@@ -234,117 +235,135 @@ function ilusOf(ex){if(ex.ilus&&IL[ex.ilus])return ex.ilus;const c=(typeof CAT!=
 /* ---------- catálogo (grupos como no MuscleWiki) ---------- */
 const MUS=[['peito','Peito','chest'],['costas','Costas','lats'],['trapezio','Trapézio','traps'],['ombros','Ombros','shoulders'],['biceps','Bíceps','biceps'],['triceps','Tríceps','triceps'],['antebraco','Antebraço','forearms'],['abdomen','Abdômen','abdominals'],['obliquos','Oblíquos','obliques'],['lombar','Lombar','lowerback'],['gluteos','Glúteos','glutes'],['quadriceps','Quadríceps','quads'],['posterior','Posterior','hamstrings'],['panturrilha','Panturrilha','calves']];
 const MURL=m=>{const x=MUS.find(y=>y[0]===m);return 'https://musclewiki.com/exercises/'+(x?x[2]:'')};
-const CATRAW=`peito|Supino reto|Barbell Bench Press|barra
-peito|Supino inclinado|Barbell Incline Bench Press|barra
-peito|Supino declinado|Barbell Decline Bench Press|barra
-peito|Supino reto com halteres|Dumbbell Bench Press|halter
-peito|Supino inclinado com halteres|Dumbbell Incline Bench Press|halter
-peito|Crucifixo reto|Dumbbell Fly|halter
-peito|Crucifixo inclinado|Dumbbell Incline Fly|halter
-peito|Pullover|Dumbbell Pullover|halter
-peito|Crossover polia alta|Cable Crossover|cabo
-peito|Crossover polia baixa|Cable Low Fly|cabo
-peito|Voador (peck deck)|Machine Pec Fly|maquina
-peito|Supino máquina|Machine Chest Press|maquina
-peito|Supino no Smith|Smith Machine Bench Press|maquina
-peito|Flexão de braço|Push Up|corpo
-peito|Paralelas (peito)|Chest Dip|corpo
-costas|Barra fixa|Pull Up|corpo
-costas|Barra fixa supinada|Chin Up|corpo
-costas|Puxada frontal|Cable Lat Pulldown|cabo
-costas|Puxada com triângulo|Close Grip Lat Pulldown|cabo
-costas|Remada baixa|Cable Seated Row|cabo
-costas|Remada curvada|Barbell Bent Over Row|barra
-costas|Remada cavalinho|T-Bar Row|barra
-costas|Remada unilateral (serrote)|Dumbbell Single Arm Row|halter
-costas|Remada máquina|Machine Seated Row|maquina
-costas|Pulldown braço estendido|Cable Straight Arm Pulldown|cabo
-costas|Levantamento terra|Barbell Deadlift|barra
-costas|Remada com kettlebell|Kettlebell Row|kettle
-trapezio|Encolhimento com barra|Barbell Shrug|barra
-trapezio|Encolhimento com halteres|Dumbbell Shrug|halter
-trapezio|Remada alta|Barbell Upright Row|barra
-trapezio|Face pull|Cable Face Pull|cabo
-ombros|Desenvolvimento com barra|Barbell Overhead Press|barra
-ombros|Desenvolvimento com halteres|Dumbbell Overhead Press|halter
-ombros|Arnold press|Dumbbell Arnold Press|halter
-ombros|Desenvolvimento máquina|Machine Shoulder Press|maquina
-ombros|Elevação lateral|Dumbbell Lateral Raise|halter
-ombros|Elevação lateral na polia|Cable Lateral Raise|cabo
-ombros|Elevação frontal|Dumbbell Front Raise|halter
-ombros|Crucifixo inverso|Dumbbell Rear Delt Fly|halter
-ombros|Crucifixo inverso máquina|Machine Reverse Fly|maquina
-ombros|Flexão pike|Pike Push Up|corpo
-biceps|Rosca direta|Barbell Curl|barra
-biceps|Rosca W (barra EZ)|EZ Bar Curl|barra
-biceps|Rosca alternada|Dumbbell Curl|halter
-biceps|Rosca martelo|Dumbbell Hammer Curl|halter
-biceps|Rosca concentrada|Dumbbell Concentration Curl|halter
-biceps|Rosca inclinada|Dumbbell Incline Curl|halter
-biceps|Rosca Scott|Barbell Preacher Curl|barra
-biceps|Rosca na polia|Cable Bicep Curl|cabo
-biceps|Rosca Scott máquina|Machine Preacher Curl|maquina
-triceps|Tríceps corda|Cable Rope Pushdown|cabo
-triceps|Tríceps barra (pulley)|Cable Bar Pushdown|cabo
-triceps|Tríceps francês|Dumbbell Overhead Tricep Extension|halter
-triceps|Tríceps testa|Barbell Skull Crusher|barra
-triceps|Tríceps coice|Dumbbell Kickback|halter
-triceps|Supino fechado|Barbell Close Grip Bench Press|barra
-triceps|Mergulho no banco|Bench Dip|corpo
-triceps|Paralelas (tríceps)|Tricep Dip|corpo
-triceps|Tríceps na polia acima da cabeça|Cable Overhead Tricep Extension|cabo
-antebraco|Rosca de punho|Barbell Wrist Curl|barra
-antebraco|Rosca de punho inversa|Barbell Reverse Wrist Curl|barra
-antebraco|Rosca inversa|Barbell Reverse Curl|barra
-antebraco|Caminhada do fazendeiro|Dumbbell Farmer's Walk|halter
-abdomen|Abdominal supra|Crunch|corpo
-abdomen|Prancha|Forearm Plank|corpo
-abdomen|Elevação de pernas na barra|Hanging Leg Raise|corpo
-abdomen|Abdominal infra|Lying Leg Raise|corpo
-abdomen|Abdominal na polia|Cable Crunch|cabo
-abdomen|Abdominal máquina|Machine Crunch|maquina
-abdomen|Roda abdominal|Ab Wheel Rollout|corpo
-abdomen|Dead bug|Dead Bug|corpo
-obliquos|Prancha lateral|Side Plank|corpo
-obliquos|Russian twist|Russian Twist|corpo
-obliquos|Pallof press|Cable Pallof Press|cabo
-obliquos|Lenhador na polia|Cable Woodchopper|cabo
-obliquos|Flexão lateral com halter|Dumbbell Side Bend|halter
-lombar|Hiperextensão lombar|Back Extension|corpo
-lombar|Bom dia|Barbell Good Morning|barra
-lombar|Superman|Superman|corpo
-lombar|Bird dog|Bird Dog|corpo
-gluteos|Elevação pélvica|Barbell Hip Thrust|barra
-gluteos|Ponte de glúteo|Glute Bridge|corpo
-gluteos|Glúteo na polia|Cable Glute Kickback|cabo
-gluteos|Glúteo na máquina|Machine Glute Kickback|maquina
-gluteos|Cadeira abdutora|Machine Hip Abduction|maquina
-gluteos|Agachamento búlgaro|Dumbbell Bulgarian Split Squat|halter
-gluteos|Kettlebell swing|Kettlebell Swing|kettle
-quadriceps|Agachamento livre|Barbell Squat|barra
-quadriceps|Agachamento frontal|Barbell Front Squat|barra
-quadriceps|Agachamento no Smith|Smith Machine Squat|maquina
-quadriceps|Leg press 45°|Machine Leg Press|maquina
-quadriceps|Hack|Machine Hack Squat|maquina
-quadriceps|Cadeira extensora|Machine Leg Extension|maquina
-quadriceps|Cadeira adutora|Machine Hip Adduction|maquina
-quadriceps|Afundo com halteres|Dumbbell Lunge|halter
-quadriceps|Agachamento goblet|Kettlebell Goblet Squat|kettle
-quadriceps|Subida no banco|Dumbbell Step Up|halter
-quadriceps|Agachamento sem peso|Bodyweight Squat|corpo
-posterior|Stiff|Barbell Stiff Leg Deadlift|barra
-posterior|Levantamento terra romeno|Barbell Romanian Deadlift|barra
-posterior|Stiff com halteres|Dumbbell Romanian Deadlift|halter
-posterior|Mesa flexora|Machine Lying Leg Curl|maquina
-posterior|Cadeira flexora|Machine Seated Leg Curl|maquina
-posterior|Flexora em pé|Machine Standing Leg Curl|maquina
-posterior|Flexão nórdica|Nordic Hamstring Curl|corpo
-panturrilha|Panturrilha em pé|Machine Standing Calf Raise|maquina
-panturrilha|Panturrilha sentado|Machine Seated Calf Raise|maquina
-panturrilha|Panturrilha no leg press|Machine Leg Press Calf Raise|maquina
-panturrilha|Panturrilha com halteres|Dumbbell Calf Raise|halter
-panturrilha|Panturrilha unilateral|Single Leg Calf Raise|corpo`;
-const CAT=CATRAW.split('\n').map((l,i)=>{const [m,pt,en,eq]=l.split('|');return {k:'c'+i,m,pt,en,eq,il:ilusDe(en,eq)}});
+const CATRAW=`peito|Supino reto|Barbell Bench Press|barra|barbell-bench-press
+peito|Supino inclinado|Barbell Incline Bench Press|barra|barbell-incline-bench-press
+peito|Supino declinado|Barbell Decline Bench Press|barra|barbell-decline-bench-press
+peito|Supino reto com halteres|Dumbbell Bench Press|halter|dumbbell-bench-press
+peito|Supino inclinado com halteres|Dumbbell Incline Bench Press|halter|dumbbell-incline-bench-press
+peito|Crucifixo reto|Dumbbell Chest Fly|halter|dumbbell-chest-fly
+peito|Crucifixo inclinado|Dumbbell Incline Chest Fly|halter|dumbbell-incline-chest-fly
+peito|Pullover|Dumbbell Pullover|halter|dumbbell-pullover
+peito|Crossover na polia|Cable Pec Fly|cabo|cable-pec-fly
+peito|Crucifixo no banco com polia|Cable Bench Chest Fly|cabo|cable-bench-chest-fly
+peito|Supino na polia|Cable Chest Press|cabo|cable-chest-press
+peito|Voador (peck deck)|Machine Pec Fly|maquina|machine-pec-fly
+peito|Supino máquina|Machine Chest Press|maquina|machine-chest-press
+peito|Supino no Smith|Smith Machine Bench Press|maquina|smith-machine-bench-press
+peito|Supino inclinado no Smith|Smith Machine Incline Bench Press|maquina|smith-machine-incline-bench-press
+peito|Flexão de braço|Push Up|corpo|push-up
+peito|Flexão declinada|Decline Push Up|corpo|decline-push-up
+costas|Barra fixa|Pull Ups|corpo|pull-ups
+costas|Barra fixa supinada|Chin Ups|corpo|chin-ups
+costas|Barra fixa no graviton|Machine Assisted Pull Up|maquina|machine-assisted-pull-up
+costas|Puxada frontal|Machine Pulldown|cabo|machine-pulldown
+costas|Puxada com triângulo|Neutral Pulldown|cabo|neutral-pulldown
+costas|Puxada supinada|Underhand Pulldown|cabo|underhand-pulldown
+costas|Remada baixa|Machine Seated Cable Row|cabo|machine-seated-cable-row
+costas|Remada curvada|Barbell Bent Over Row|barra|barbell-bent-over-row
+costas|Remada cavalinho (apoio no peito)|Machine Chest Supported T Bar Row|maquina|machine-chest-supported-t-bar-row
+costas|Remada unilateral (serrote)|Dumbbell Single Arm Row|halter|dumbbell-single-arm-row
+costas|Pullover na polia (corda)|Cable Rope Pullover|cabo|cable-rope-pullover
+costas|Levantamento terra|Barbell Deadlift|barra|barbell-deadlift
+costas|Remada unilateral com kettlebell|Kettlebell Single Arm Row|kettle|kettlebell-single-arm-row
+trapezio|Encolhimento com barra|Barbell Shrug|barra|barbell-shrug
+trapezio|Encolhimento com halteres|Dumbbell Shrug|halter|dumbbell-shrug
+trapezio|Encolhimento sentado|Dumbbell Seated Shrug|halter|dumbbell-seated-shrug
+trapezio|Remada alta com barra|Barbell Upright Row|barra|barbell-upright-row
+trapezio|Remada alta com halteres|Dumbbell Upright Row|halter|dumbbell-upright-row
+ombros|Desenvolvimento com barra|Barbell Overhead Press|barra|barbell-overhead-press
+ombros|Desenvolvimento com halteres|Dumbbell Seated Overhead Press|halter|dumbbell-seated-overhead-press
+ombros|Desenvolvimento no Smith|Smith Machine Seated Overhead Press|maquina|smith-machine-seated-overhead-press
+ombros|Arnold press|Dumbbell Arnold Press|halter|dumbbell-arnold-press
+ombros|Desenvolvimento máquina|Machine Overhand Overhead Press|maquina|machine-overhand-overhead-press
+ombros|Elevação lateral|Dumbbell Lateral Raise|halter|dumbbell-lateral-raise
+ombros|Elevação lateral na polia|Cable Low Single Arm Lateral Raise|cabo|cable-low-single-arm-lateral-raise
+ombros|Elevação frontal|Dumbbell Front Raise|halter|dumbbell-front-raise
+ombros|Crucifixo inverso inclinado|Dumbbell Laying Reverse Fly|halter|dumbbell-laying-reverse-fly
+ombros|Crucifixo inverso máquina|Machine Reverse Fly|maquina|machine-reverse-fly
+ombros|Face pull|Cable Rope Face Pulls|cabo|
+ombros|Flexão pike|Pike Push Up|corpo|
+biceps|Rosca direta|Barbell Curl|barra|barbell-curl
+biceps|Rosca W (barra EZ)|Ez Bar Curl|barra|ez-bar-curl
+biceps|Rosca alternada|Dumbbell Curl|halter|dumbbell-curl
+biceps|Rosca martelo|Dumbbell Hammer Curl|halter|dumbbell-hammer-curl
+biceps|Rosca concentrada|Dumbbell Concentration Curl|halter|dumbbell-concentration-curl
+biceps|Rosca inclinada|Dumbbell Incline Curl|halter|dumbbell-incline-curl
+biceps|Rosca Scott com halteres|Dumbbell Preacher Curl|halter|dumbbell-preacher-curl
+biceps|Rosca na polia (barra)|Cable Bar Curl|cabo|cable-bar-curl
+biceps|Rosca martelo na polia (corda)|Cable Rope Hammer Curl|cabo|cable-rope-hammer-curl
+biceps|Rosca na máquina|Machine Bicep Curl|maquina|machine-bicep-curl
+triceps|Tríceps corda|Cable Rope Pushdown|cabo|cable-rope-pushdown
+triceps|Tríceps barra (pulley)|Cable Bar Pushdown|cabo|cable-bar-pushdown
+triceps|Tríceps na polia acima da cabeça|Cable Rope Overhead Tricep Extension|cabo|cable-rope-overhead-tricep-extension
+triceps|Tríceps francês|Dumbbell Overhead Tricep Extension|halter|dumbbell-overhead-tricep-extension
+triceps|Tríceps testa com halteres|Dumbbell Skullcrusher|halter|dumbbell-skullcrusher
+triceps|Tríceps coice|Dumbbell Tricep Kickback|halter|dumbbell-tricep-kickback
+triceps|Supino fechado|Barbell Close Grip Bench Press|barra|barbell-close-grip-bench-press
+triceps|Mergulho no banco|Bench Dips|corpo|bench-dips
+triceps|Paralelas|Tricep Dips|corpo|
+antebraco|Rosca de punho|Barbell Wrist Curl|barra|barbell-wrist-curl
+antebraco|Rosca de punho por trás|Barbell Behind The Back Wrist Curl|barra|barbell-behind-the-back-wrist-curl
+antebraco|Rosca inversa|Barbell Reverse Curl|barra|barbell-reverse-curl
+antebraco|Caminhada do fazendeiro|Dumbbell Farmer Walk|halter|dumbbell-farmer-walk
+abdomen|Abdominal supra|Crunches|corpo|crunches
+abdomen|Prancha|Forearm Plank|corpo|forearm-plank
+abdomen|Abdominal infra|Laying Leg Raises|corpo|laying-leg-raises
+abdomen|Elevação de joelhos na barra|Hanging Knee Raises|corpo|
+abdomen|Abdominal ajoelhado na polia|Cable Rope Kneeling Crunch|cabo|cable-rope-kneeling-crunch
+abdomen|Abdominal em pé na polia|Cable Standing Crunch|cabo|cable-standing-crunch
+abdomen|Abdominal máquina|Machine Crunch|maquina|
+abdomen|Dead bug|Dead Bug|corpo|dead-bug
+abdomen|Roda abdominal|Ab Wheel Rollout|corpo|
+obliquos|Prancha lateral|Elbow Side Plank|corpo|
+obliquos|Russian twist|Dumbbell Russian Twist|halter|dumbbell-russian-twist
+obliquos|Pallof press|Cable Pallof Press|cabo|cable-pallof-press
+obliquos|Lenhador na polia|Cable Wood Chopper|cabo|cable-wood-chopper
+obliquos|Flexão lateral com halter|Dumbbell Side Bend|halter|dumbbell-side-bend
+obliquos|Flexão lateral na polia|Cable Side Bend|cabo|cable-side-bend
+lombar|Hiperextensão lombar (banco 45°)|Machine 45 Degree Back Extension|maquina|machine-45-degree-back-extension
+lombar|Extensão lombar máquina|Machine Back Extension|maquina|machine-back-extension
+lombar|Bom dia|Barbell Low Bar Good Morning|barra|barbell-low-bar-good-morning
+lombar|Superman|Supermans|corpo|supermans
+lombar|Bird dog|Bird Dog|corpo|bird-dog
+gluteos|Elevação pélvica|Barbell Hip Thrust|barra|barbell-hip-thrust
+gluteos|Elevação pélvica na máquina|Machine Hip Thrust|maquina|machine-hip-thrust
+gluteos|Ponte de glúteo|Glute Bridge|corpo|glute-bridge
+gluteos|Ponte de glúteo com barra|Barbell Glute Bridge|barra|barbell-glute-bridge
+gluteos|Glúteo na polia|Cable Standing Glute Kickback|cabo|cable-standing-glute-kickback
+gluteos|Glúteo na máquina|Machine Glute Kickback|maquina|machine-glute-kickback
+gluteos|Cadeira abdutora|Machine Hip Abduction|maquina|machine-hip-abduction
+gluteos|Agachamento búlgaro|Dumbbell Bulgarian Split Squat|halter|dumbbell-bulgarian-split-squat
+gluteos|Kettlebell swing|Kettlebell Swing|kettle|
+quadriceps|Agachamento livre|Barbell Squat|barra|barbell-squat
+quadriceps|Agachamento frontal|Barbell Front Squat Bodybuilding|barra|barbell-front-squat-bodybuilding
+quadriceps|Agachamento no Smith|Smith Machine Squat|maquina|smith-machine-squat
+quadriceps|Leg press 45°|Machine Leg Press|maquina|machine-leg-press
+quadriceps|Leg press horizontal|Machine Horizontal Leg Press|maquina|machine-horizontal-leg-press
+quadriceps|Hack|Machine Hack Squat|maquina|machine-hack-squat
+quadriceps|Cadeira extensora|Machine Leg Extension|maquina|machine-leg-extension
+quadriceps|Afundo|Forward Lunges|corpo|
+quadriceps|Agachamento goblet|Dumbbell Goblet Squat|halter|
+quadriceps|Subida no banco|Dumbbell Step Up|halter|dumbbell-step-up
+quadriceps|Agachamento sem peso|Bodyweight Squat|corpo|bodyweight-squat
+quadriceps|Cadeira adutora|Machine Hip Adduction|maquina|
+posterior|Stiff|Barbell Stiff Leg Deadlifts|barra|barbell-stiff-leg-deadlifts
+posterior|Levantamento terra romeno|Barbell Romanian Deadlift|barra|barbell-romanian-deadlift
+posterior|Stiff com halteres|Dumbbell Romanian Deadlift|halter|dumbbell-romanian-deadlift
+posterior|Terra romeno com kettlebell|Kettlebell Romanian Deadlift|kettle|kettlebell-romanian-deadlift
+posterior|Cadeira flexora|Seated Leg Curl|maquina|seated-leg-curl
+posterior|Mesa flexora|Machine Lying Leg Curl|maquina|
+posterior|Flexão nórdica|Nordic Hamstring Curl|corpo|
+panturrilha|Panturrilha em pé|Machine Standing Calf Raises|maquina|machine-standing-calf-raises
+panturrilha|Panturrilha sentado|Machine Seated Calf Raises|maquina|machine-seated-calf-raises
+panturrilha|Panturrilha com halteres|Dumbbell Calf Raise|halter|dumbbell-calf-raise
+panturrilha|Panturrilha unilateral com halter|Dumbbell Single Leg Calf Raise|halter|dumbbell-single-leg-calf-raise
+panturrilha|Panturrilha sentado com barra|Barbell Seated Calf Raise|barra|barbell-seated-calf-raise`;
+const CAT=CATRAW.split('\n').map((l,i)=>{const [m,pt,en,eq,sl]=l.split('|');return {k:'c'+i,m,pt,en,eq,sl:(sl||'').trim(),il:ilusDe(en,eq)}});
+const exURL=c=>c.sl?'https://musclewiki.com/exercise/'+c.sl:'https://www.google.com/search?q='+encodeURIComponent('musclewiki '+c.en);
+const exLbl=c=>c.sl?'Ver no MuscleWiki ↗':'Buscar no MuscleWiki ↗';
+const catOf=e=>e&&e.cat?CAT.find(x=>x.en===e.cat):null;
+const OLDEN={'Dumbbell Fly':'Dumbbell Chest Fly','Dumbbell Incline Fly':'Dumbbell Incline Chest Fly','Cable Crossover':'Cable Pec Fly','Cable Low Fly':'Cable Bench Chest Fly','Chest Dip':'Tricep Dips','Pull Up':'Pull Ups','Chin Up':'Chin Ups','Cable Lat Pulldown':'Machine Pulldown','Close Grip Lat Pulldown':'Neutral Pulldown','Cable Seated Row':'Machine Seated Cable Row','T-Bar Row':'Machine Chest Supported T Bar Row','Machine Seated Row':'Machine Seated Cable Row','Cable Straight Arm Pulldown':'Cable Rope Pullover','Kettlebell Row':'Kettlebell Single Arm Row','Cable Face Pull':'Cable Rope Face Pulls','Dumbbell Overhead Press':'Dumbbell Seated Overhead Press','Machine Shoulder Press':'Machine Overhand Overhead Press','Cable Lateral Raise':'Cable Low Single Arm Lateral Raise','Dumbbell Rear Delt Fly':'Dumbbell Laying Reverse Fly','EZ Bar Curl':'Ez Bar Curl','Barbell Preacher Curl':'Dumbbell Preacher Curl','Cable Bicep Curl':'Cable Bar Curl','Machine Preacher Curl':'Machine Bicep Curl','Cable Overhead Tricep Extension':'Cable Rope Overhead Tricep Extension','Barbell Skull Crusher':'Dumbbell Skullcrusher','Dumbbell Kickback':'Dumbbell Tricep Kickback','Bench Dip':'Bench Dips','Tricep Dip':'Tricep Dips',"Dumbbell Farmer's Walk":'Dumbbell Farmer Walk','Crunch':'Crunches','Hanging Leg Raise':'Hanging Knee Raises','Lying Leg Raise':'Laying Leg Raises','Cable Crunch':'Cable Rope Kneeling Crunch','Side Plank':'Elbow Side Plank','Russian Twist':'Dumbbell Russian Twist','Cable Woodchopper':'Cable Wood Chopper','Back Extension':'Machine 45 Degree Back Extension','Barbell Good Morning':'Barbell Low Bar Good Morning','Superman':'Supermans','Cable Glute Kickback':'Cable Standing Glute Kickback','Barbell Front Squat':'Barbell Front Squat Bodybuilding','Dumbbell Lunge':'Forward Lunges','Kettlebell Goblet Squat':'Dumbbell Goblet Squat','Barbell Stiff Leg Deadlift':'Barbell Stiff Leg Deadlifts','Machine Seated Leg Curl':'Seated Leg Curl','Machine Standing Leg Curl':'Machine Lying Leg Curl','Machine Standing Calf Raise':'Machine Standing Calf Raises','Machine Seated Calf Raise':'Machine Seated Calf Raises','Machine Leg Press Calf Raise':'Machine Standing Calf Raises','Single Leg Calf Raise':'Dumbbell Single Leg Calf Raise'};
+const ALN={'Supino inclinado|halter':'Dumbbell Incline Bench Press','Tríceps na polia (corda)|cabo':'Cable Rope Pushdown','Desenvolvimento|halter':'Dumbbell Seated Overhead Press'};
 const COMPOSTO=/Bench Press|Squat|Deadlift|Row|Overhead Press|Leg Press|Pull Up|Chin Up|Dip|Hip Thrust|Lunge/;
 const normz=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const noFicha=(f,c)=>!!f&&f.ex.some(e=>e.cat===c.en);
@@ -364,7 +383,11 @@ const LS='meutreino.v1',PK='meutreino.perfis',pKey=id=>'meutreino.p.'+id;
 let P=null;try{P=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
 function savePerf(){try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}}
 function loadPerf(id){S=null;SES={};IMG={};try{const c=JSON.parse(localStorage.getItem(pKey(id))||'null');if(c&&c.S){S=c.S;SES=c.SES||{};IMG=c.IMG||{}}}catch(e){}if(!S)S=seed();backfill()}
-function backfill(){(S.fichas||[]).forEach(f=>f.ex.forEach(e=>{if(e.cat)return;const c=CAT.find(x=>x.pt===e.nome&&x.eq===e.equip)||CAT.find(x=>x.pt===e.nome);if(c){e.cat=c.en;e.m=c.m;e.ilus=e.ilus||c.il}}))}
+function backfill(){(S.fichas||[]).forEach(f=>f.ex.forEach(e=>{const by=en=>en?CAT.find(x=>x.en===en):null;let c=by(e.cat),fix=false;
+  if(c&&c.eq!==e.equip){c=null;fix=true}
+  if(!c)c=by(OLDEN[e.cat]);
+  if(!c)c=CAT.find(x=>x.pt===e.nome&&x.eq===e.equip)||by(ALN[e.nome+'|'+e.equip]);
+  if(c){if(fix||!e.ilus)e.ilus=c.il;e.cat=c.en;e.m=c.m}else if(fix){delete e.cat}}))}
 if(!P){let old=null;try{old=localStorage.getItem(LS)}catch(e){}
   if(old){P={list:[{id:'p1',nome:'Perfil 1',cor:0}],atual:'p1',renomear:true};try{localStorage.setItem(pKey('p1'),old)}catch(e){}savePerf()}}
 if(P)loadPerf(P.atual);else{S=seed();backfill()}
@@ -487,7 +510,7 @@ function vFicha(){
   h+='<div class="row" style="margin-bottom:14px;gap:14px"><div class="plate" style="flex:none;background:'+fcol(f)+'">'+esc(f.letra)+'</div><div><div class="sub">Treino '+esc(f.letra)+'</div><h1>'+esc(f.titulo)+'</h1></div></div>';
   h+='<div class="row" style="margin-bottom:14px"><button class="btn pri" data-a="iniciar" data-f="'+f.id+'">Iniciar treino</button><button class="btn" data-a="toggleEdit">'+(editMode?'Concluir':'Editar')+'</button></div>';
   h+='<div class="card">'+(f.ex.length?f.ex.map((e,i)=>{const l=lastSets(e.id);
-    return '<div class="ex">'+thumb(e,true)+'<div style="flex:1"><div class="exn">'+esc(e.nome)+'</div><div class="exm">'+esc(plano(e))+'</div><div class="tags"><span class="tag">'+EQ[e.equip]+'</span><span class="tag">descanso '+e.descanso+' s</span>'+(l?'<span class="tag">último: '+esc(resumo(l.e))+'</span>':'')+(e.m?'<a class="tag ext" href="'+MURL(e.m)+'" target="_blank" rel="noopener">MuscleWiki ↗</a>':'')+'</div>'+(e.obs?'<div class="small" style="margin-top:4px">'+esc(e.obs)+'</div>':'')+'</div>'+
+    return '<div class="ex">'+thumb(e,true)+'<div style="flex:1"><div class="exn">'+esc(e.nome)+'</div><div class="exm">'+esc(plano(e))+'</div><div class="tags"><span class="tag">'+EQ[e.equip]+'</span><span class="tag">descanso '+e.descanso+' s</span>'+(l?'<span class="tag">último: '+esc(resumo(l.e))+'</span>':'')+(catOf(e)?'<a class="tag ext" href="'+exURL(catOf(e))+'" target="_blank" rel="noopener">'+exLbl(catOf(e))+'</a>':'')+'</div>'+(e.obs?'<div class="small" style="margin-top:4px">'+esc(e.obs)+'</div>':'')+'</div>'+
     (editMode?'<div style="display:flex;flex-direction:column;gap:4px"><button class="btn ico" aria-label="Subir" data-a="mv" data-i="'+i+'" data-d="-1">↑</button><button class="btn ico" aria-label="Editar" data-a="editEx" data-e="'+e.id+'">✎</button><button class="btn ico" aria-label="Descer" data-a="mv" data-i="'+i+'" data-d="1">↓</button></div>':'<button class="btn ico ghost" aria-label="Editar" data-a="editEx" data-e="'+e.id+'">✎</button>')+'</div>'}).join(''):'<div class="empty">Ficha vazia. Adicione o primeiro exercício.</div>')+'</div>';
   h+='<div class="row" style="margin-bottom:10px"><button class="btn dark" data-a="montarF" data-f="'+f.id+'">+ Do catálogo</button><button class="btn" data-a="novoEx">+ Personalizado</button></div>';
   if(editMode)h+='<div class="card"><label class="f">Letra<input id="fLetra" maxlength="3" value="'+esc(f.letra)+'"></label><label class="f">Nome da ficha<input id="fTit" value="'+esc(f.titulo)+'"></label><div class="row"><button class="btn" data-a="salvaFicha">Salvar nome</button><button class="btn" style="color:var(--red)" data-a="delFicha">Apagar ficha</button></div></div>';
@@ -544,7 +567,7 @@ function exSheet(k){
   const comp=COMPOSTO.test(c.en)&&c.eq!=='corpo',ser=ex?ex.series:(comp?4:3),rep=ex?ex.reps:(comp?'8-10':'10-12'),des=ex?ex.descanso:(comp?120:60);
   const RP=['6-8','8-10','10-12','12-15','15-20'],DS=[45,60,90,120,180];
   modal('<div class="row" style="gap:14px;align-items:center;margin-bottom:10px">'+thumb({id:'_',equip:c.eq,ilus:c.il},true)+'<div style="flex:1"><div class="sub">'+(regDe(c.m)||['','',''])[1]+' › '+musN(c.m)+'</div><h2 style="margin:0">'+esc(c.pt)+'</h2><div class="small">'+esc(c.en)+' · '+EQ[c.eq]+'</div></div></div>'+
-    '<a class="ext" href="'+MURL(c.m)+'" target="_blank" rel="noopener">Ver demonstração no MuscleWiki ↗</a>'+
+    '<a class="ext" href="'+exURL(c)+'" target="_blank" rel="noopener">'+(c.sl?'Ver demonstração no MuscleWiki ↗':'Buscar este exercício no MuscleWiki ↗')+'</a>'+
     '<div class="sub" style="margin:14px 0 6px">Séries</div><div class="row" style="justify-content:flex-start;gap:10px"><button class="btn ico" style="flex:0 0 auto" data-a="shS" data-d="-1" aria-label="Menos">−</button><span class="stat" id="shSer" style="flex:0 0 40px;text-align:center">'+ser+'</span><button class="btn ico" style="flex:0 0 auto" data-a="shS" data-d="1" aria-label="Mais">+</button></div>'+
     '<div class="sub" style="margin:14px 0 6px">Repetições</div><div class="chips" id="shR">'+[...new Set([...RP,rep])].map(v=>'<button class="chip'+(v===rep?' on':'')+'" data-a="shPick" data-v="'+esc(v)+'">'+esc(v)+'</button>').join('')+'</div>'+
     '<div class="grid2" style="margin-top:14px"><label class="f">Carga inicial (kg)<input id="shC" inputmode="decimal" value="'+esc(ex&&ex.carga!=null?String(ex.carga).replace('.',','):'')+'" placeholder="opcional"></label><div><div class="sub" style="font-size:14px;margin-bottom:4px">Descanso</div><div class="chips" id="shD">'+DS.map(v=>'<button class="chip'+(v===des?' on':'')+'" data-a="shPick" data-v="'+v+'" style="padding:0 10px">'+(v<60?v+'s':(v/60)+'min')+'</button>').join('')+'</div></div></div>'+
@@ -676,7 +699,7 @@ function renderOv(){
   const tot=a.exs.reduce((x,e)=>x+e.sets.length,0),ok=a.exs.reduce((x,e)=>x+e.sets.filter(s=>s.ok).length,0);
   let h='<div class="ov" id="ovs"><div class="ovtop"><div class="in"><button class="btn sm" style="background:transparent;color:#fff;border-color:#555" data-a="minTreino">‹</button><div><div class="cond" style="font-size:22px">'+esc(a.letra+' · '+a.titulo)+'</div><div style="font-size:13px;color:#b9bcc2">'+ok+' de '+tot+' séries · <button data-a="watchTg" style="background:none;border:0;color:'+(a.watch?'#7ee2b0':'#ffb3ad')+';font:inherit;padding:0;cursor:pointer">Watch '+(a.watch?'iniciado ✓':'não iniciado')+'</button></div></div><div class="clock" id="elap">'+clock((Date.now()-a.ini)/1000)+'</div></div><div class="meter" style="max-width:640px;margin:10px auto 0;background:#33363b"><i style="width:'+(tot?ok/tot*100:0)+'%;background:var(--grn)"></i></div></div><div class="ovbody">';
   h+=a.exs.map((e,ei)=>{const ex=ficha(a.fichaId)?.ex.find(x=>x.id===e.exId)||{id:e.exId,equip:'halter'};const l=lastSets(e.exId);const all=e.sets.length&&e.sets.every(s=>s.ok);
-    return '<div class="card'+(all?' exdone':'')+'"><div class="exhead">'+thumb(ex)+'<div style="flex:1"><div class="exn">'+esc(e.nome)+'</div><div class="exm">Plano: '+esc(e.plano)+'</div></div>'+(ex.m?'<a class="ext" href="'+MURL(ex.m)+'" target="_blank" rel="noopener">Ver ↗</a>':'')+'</div>'+(ex.obs?'<div class="small" style="margin-top:6px">'+esc(ex.obs)+'</div>':'')+
+    return '<div class="card'+(all?' exdone':'')+'"><div class="exhead">'+thumb(ex)+'<div style="flex:1"><div class="exn">'+esc(e.nome)+'</div><div class="exm">Plano: '+esc(e.plano)+'</div></div>'+(catOf(ex)?'<a class="ext" href="'+exURL(catOf(ex))+'" target="_blank" rel="noopener">'+(catOf(ex).sl?'Ver ↗':'Buscar ↗')+'</a>':'')+'</div>'+(ex.obs?'<div class="small" style="margin-top:6px">'+esc(ex.obs)+'</div>':'')+
     '<table class="sets"><thead><tr><th style="text-align:center">#</th><th>Reps</th><th>Carga (kg)</th><th></th></tr></thead><tbody>'+e.sets.map((s,si)=>'<tr class="'+(s.ok?'done':'')+'"><td>'+(si+1)+'</td><td><button class="val'+(s.r==null||s.r===''?' empty':'')+'" data-a="pick" data-f="r" data-e="'+ei+'" data-s="'+si+'">'+esc(s.r==null||s.r===''?'—':s.r)+'</button></td><td><button class="val'+(s.c==null?' empty':'')+'" data-a="pick" data-f="c" data-e="'+ei+'" data-s="'+si+'">'+esc(s.c==null?'—':String(s.c).replace('.',','))+'</button></td><td style="width:56px"><button class="chk'+(s.ok?' on':'')+'" aria-label="Série feita" data-a="tick" data-e="'+ei+'" data-s="'+si+'">'+CHK+'</button></td></tr>').join('')+'</tbody></table>'+
     '<div class="row" style="margin-top:6px"><div class="last">'+(l?'Última vez ('+fmtD(l.s.data)+'): '+esc(resumo(l.e)):'Primeira vez com este exercício')+'</div><button class="btn sm ghost" style="flex:0 0 auto" data-a="setDel" data-e="'+ei+'">− série</button><button class="btn sm ghost" style="flex:0 0 auto" data-a="setAdd" data-e="'+ei+'">+ série</button></div></div>'}).join('');
   h+='<button class="btn wide ghost" style="color:var(--red);margin-top:4px" data-a="descartar">Descartar treino</button></div><div class="finish"><div class="in"><button class="btn pri wide" data-a="finalizar">Finalizar treino</button></div></div></div>';
@@ -883,7 +906,7 @@ document.addEventListener('click',async ev=>{
   case 'hae':$('#fileHae').click();break;
   case 'bkCopy':{const t=JSON.stringify({S,SES,IMG});try{await navigator.clipboard.writeText(t);toast('Backup copiado')}catch(e){modal('<h2>Backup</h2><p class="sub">Selecione e copie o texto abaixo.</p><textarea readonly>'+esc(t)+'</textarea><div class="mact"><button class="btn pri" data-a="mClose">Fechar</button></div>')}break}
   case 'bkImp':modal('<h2>Restaurar backup</h2><p class="sub">Cole o texto do backup. Isso substitui os dados atuais, incluindo as fotos.</p><textarea id="bkT"></textarea><div class="mact"><button class="btn" data-a="mClose">Cancelar</button><button class="btn pri" data-a="bkOk">Restaurar</button></div>');break;
-  case 'bkOk':{try{const j=JSON.parse($('#bkT').value);if(!j.S||!Array.isArray(j.S.fichas))throw 0;S=j.S;SES=j.SES||{};S.meses=Object.keys(SES);if(j.IMG&&typeof j.IMG==='object'){IMG=j.IMG;S.imgIds=Object.keys(IMG)}S.imgIds=S.imgIds||[];S.watch=S.watch||[];S.cfg=S.cfg||{lembrete:true};mark('main',...S.meses.map(m=>'s_'+m),...S.imgIds.map(x=>'img_'+x));closeModal();render();toast('Backup restaurado')}catch(e){toast('Texto de backup inválido')}break}
+  case 'bkOk':{try{const j=JSON.parse($('#bkT').value);if(!j.S||!Array.isArray(j.S.fichas))throw 0;S=j.S;SES=j.SES||{};S.meses=Object.keys(SES);if(j.IMG&&typeof j.IMG==='object'){IMG=j.IMG;S.imgIds=Object.keys(IMG)}S.imgIds=S.imgIds||[];S.watch=S.watch||[];backfill();S.cfg=S.cfg||{lembrete:true};mark('main',...S.meses.map(m=>'s_'+m),...S.imgIds.map(x=>'img_'+x));closeModal();render();toast('Backup restaurado')}catch(e){toast('Texto de backup inválido')}break}
   case 'reset':modal('<h2>Apagar tudo?</h2><p class="sub">Fichas, histórico, rotina e treinos do Watch serão apagados. Não dá para desfazer, a não ser com um backup.</p><div class="mact"><button class="btn" data-a="mClose">Cancelar</button><button class="btn pri" data-a="resetOk">Apagar tudo</button></div>');break;
   case 'resetOk':{const old=[...S.meses.map(m=>'s_'+m),...S.imgIds.map(x=>'img_'+x)];SES={};IMG={};S={v:1,t:0,exemplo:false,fichas:[],agenda:{},habitos:[],rotina:{},watch:[],meses:[],imgIds:[],ativo:null,cfg:{lembrete:true}};mark('main',...old);closeModal();render();break}
   }
