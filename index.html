@@ -398,7 +398,19 @@ function mfitRosca(){const f=S.fichas.find(x=>x.titulo==='Full Body C'&&x.ex.som
   if(f&&!f.ex.some(e=>e.nome==='Rosca concentrada')){const fp=f.ex.find(e=>e.nome==='Face Pull');if(fp.obs==='Combinado: alterne com a rosca da ficha')fp.obs='Combinado: alterne com a Rosca concentrada';
     f.ex.splice(f.ex.indexOf(fp)+1,0,{id:uid(),nome:'Rosca concentrada',equip:'halter',series:4,reps:'8-12',carga:null,descanso:60,obs:'Combinado: alterne com o Face Pull',cat:'Dumbbell Concentration Curl'});backfill()}
   S.mfit=2;try{mark('main')}catch(e){S.t=Date.now();lsSave()}}
-const mfitCheck=()=>{if(!(P&&ehVlad(P.atual)&&S))return false;if(!S.mfit){mfitAplicar();return true}if(S.mfit===1){mfitRosca();return true}return false};
+/* evolução das séries (dez/2026): principais 4x6-10, acessórios 3x10-15 */
+const EVP='Progressão: quando fizer 10 repetições em todas as séries, suba 2 a 5% da carga e volte para 6.',EVA='Progressão: quando fizer 15 repetições em todas as séries, suba a carga e volte para 10.';
+const EVOL={'Stiff com barra':[4,'6-10',120],'Puxador frente aberto':[4,'6-10',90],'Leg Press 45':[4,'6-10',120],'Remada Baixa Aberta':[4,'6-10',90],
+  'Afundo com Halteres':[3,'10-15'],'Press com Halteres':[3,'10-15'],'Tríceps na Polia com Corda':[3,'10-15'],'Mesa Flexora':[3,'10-15'],'Abdução de Quadril Máquina':[3,'10-15'],'Panturrilha no Smith':[3,'10-15'],
+  'Crucifixo Máquina':[3,'10-15'],'Extensão de quadril pé no banco':[3,'10-15'],'Face Pull':[3,'10-15'],'Rosca concentrada':[3,'10-15']};
+const EVTROCA={'Agachamento com 2 halteres':{nome:'Agachamento livre',equip:'barra',cat:'Barbell Squat',descanso:120},'Supino Reto com Barra Reta':{nome:'Supino inclinado com halteres',equip:'halter',cat:'Dumbbell Incline Bench Press',descanso:90}};
+function mfitEvol(){
+  S.fichas.filter(f=>/^Full Body [ABC]$/.test(f.titulo)).forEach(f=>{f.ex=f.ex.map(e=>{
+    const t=EVTROCA[e.nome];if(t)return {id:uid(),nome:t.nome,equip:t.equip,series:4,reps:'6-10',carga:null,descanso:t.descanso,obs:EVP,cat:t.cat};
+    const v=EVOL[e.nome];if(!v)return e;const pri=v[1]==='6-10';e.series=v[0];e.reps=v[1];if(v[2]!=null)e.descanso=v[2];
+    const base=(e.obs||'').replace(/\s*Progressão:.*$/,'').trim();e.obs=(base?base+(/[.]$/.test(base)?' ':'. '):'')+(pri?EVP:EVA);return e})});
+  backfill();S.mfit=3;try{mark('main')}catch(e){S.t=Date.now();lsSave()}}
+const mfitCheck=()=>{if(!(P&&ehVlad(P.atual)&&S))return false;const v0=S.mfit;if(!S.mfit)mfitAplicar();if(S.mfit===1)mfitRosca();if(S.mfit===2)mfitEvol();return S.mfit!==v0};
 
 const LS='meutreino.v1',PK='meutreino.perfis',pKey=id=>'meutreino.p.'+id;
 let P=null;try{P=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
