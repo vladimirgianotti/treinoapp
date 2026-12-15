@@ -382,7 +382,7 @@ let S,SES={},IMG={};
 /* fichas do MFIT (Full Body A, B e C), entram uma vez no perfil do Vlad */
 const MFIT=[['A','Full Body A',[['Afundo com Halteres','halter',3,'8-12',60,'','','halter'],['Press com Halteres','halter',3,'8-12',60,'Dumbbell Seated Overhead Press'],['Stiff com barra','barra',3,'8-12',60,'Barbell Stiff Leg Deadlifts'],['Puxador frente aberto','cabo',3,'8-12',60,'Machine Pulldown'],['Tríceps na Polia com Corda','cabo',3,'8-12',0,'Cable Rope Pushdown','No MFIT esta ficha não tem intervalo definido']]],
  ['B','Full Body B',[['Leg Press 45','maquina',3,'8-12',60,'Machine Leg Press'],['Supino Reto com Barra Reta','barra',3,'8-12',60,'Barbell Bench Press'],['Mesa Flexora','maquina',3,'8-12',60,'Machine Lying Leg Curl'],['Remada Baixa Aberta','cabo',3,'8-12',60,'Machine Seated Cable Row'],['Abdução de Quadril Máquina','maquina',3,'8-12',60,'Machine Hip Abduction'],['Panturrilha no Smith','maquina',3,'8-12',60,'','','smith']]],
- ['C','Full Body C',[['Agachamento com 2 halteres','halter',3,'8-12',60,'','','halter'],['Crucifixo Máquina','maquina',3,'8-12',60,'Machine Pec Fly'],['Extensão de quadril pé no banco','corpo',3,'8-12',60,'','','banco'],['Face Pull','cabo',4,'8-12',0,'Cable Rope Face Pulls','Combinado: alterne com a rosca da ficha'],['Prancha frontal','corpo',3,'30-60s',60,'Forearm Plank']]]];
+ ['C','Full Body C',[['Agachamento com 2 halteres','halter',3,'8-12',60,'','','halter'],['Crucifixo Máquina','maquina',3,'8-12',60,'Machine Pec Fly'],['Extensão de quadril pé no banco','corpo',3,'8-12',60,'','','banco'],['Face Pull','cabo',4,'8-12',0,'Cable Rope Face Pulls','Combinado: alterne com a Rosca concentrada'],['Rosca concentrada','halter',4,'8-12',60,'Dumbbell Concentration Curl','Combinado: alterne com o Face Pull'],['Prancha frontal','corpo',3,'30-60s',60,'Forearm Plank']]]];
 const ehVlad=id=>{const p=P&&P.list.find(x=>x.id===id);return !!p&&/^\s*vlad/i.test(p.nome)};
 function mfitAplicar(){
   const troca=S.exemplo&&!S.ativo,velhas=troca?S.fichas:[];
@@ -392,9 +392,13 @@ function mfitAplicar(){
     return {id:uid(),letra,titulo:t,ex:xs.map(([nome,equip,series,reps,descanso,cat,obs,ilus])=>{const e={id:uid(),nome,equip,series,reps,carga:null,descanso,obs:obs||''};if(cat)e.cat=cat;if(ilus)e.ilus=ilus;return e})}});
   if(troca){const ag={};for(const d in S.agenda){const v=velhas.find(f=>f.id===S.agenda[d]),n=v&&novas.find(f=>f.letra===v.letra);if(n)ag[d]=n.id}S.agenda=ag;S.fichas=novas}
   else S.fichas.push(...novas);
-  S.exemplo=false;S.mfit=1;backfill();try{mark('main')}catch(e){S.t=Date.now();lsSave()}setTimeout(()=>toast('Fichas Full Body A, B e C adicionadas'),600);
+  S.exemplo=false;S.mfit=2;backfill();try{mark('main')}catch(e){S.t=Date.now();lsSave()}setTimeout(()=>toast('Fichas Full Body A, B e C adicionadas'),600);
 }
-const mfitCheck=()=>{if(P&&ehVlad(P.atual)&&S&&!S.mfit){mfitAplicar();return true}return false};
+function mfitRosca(){const f=S.fichas.find(x=>x.titulo==='Full Body C'&&x.ex.some(e=>e.nome==='Face Pull'));
+  if(f&&!f.ex.some(e=>e.nome==='Rosca concentrada')){const fp=f.ex.find(e=>e.nome==='Face Pull');if(fp.obs==='Combinado: alterne com a rosca da ficha')fp.obs='Combinado: alterne com a Rosca concentrada';
+    f.ex.splice(f.ex.indexOf(fp)+1,0,{id:uid(),nome:'Rosca concentrada',equip:'halter',series:4,reps:'8-12',carga:null,descanso:60,obs:'Combinado: alterne com o Face Pull',cat:'Dumbbell Concentration Curl'});backfill()}
+  S.mfit=2;try{mark('main')}catch(e){S.t=Date.now();lsSave()}}
+const mfitCheck=()=>{if(!(P&&ehVlad(P.atual)&&S))return false;if(!S.mfit){mfitAplicar();return true}if(S.mfit===1){mfitRosca();return true}return false};
 
 const LS='meutreino.v1',PK='meutreino.perfis',pKey=id=>'meutreino.p.'+id;
 let P=null;try{P=JSON.parse(localStorage.getItem(PK)||'null')}catch(e){}
