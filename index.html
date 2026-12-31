@@ -646,7 +646,7 @@ function novoPerfil(nome,exemplo){
   lsSave();mfitCheck();
 }
 function trocarPerfil(id){
-  if(!P||id===P.atual)return;lsSave();P.atual=id;savePerf();loadPerf(id);
+  if(!P||id===P.atual)return;lsSave();P.atual=id;savePerf();loadPerf(id);setTimeout(autoBk,500);
   view='hoje';fichaSel=null;editMode=false;bF=null;bR=null;bM=null;bQ='';selDay=key(new Date());
   rest=null;$('#rest').classList.remove('on');ovOpen=!!S.ativo;closeModal();render();scrollTo(0,0);toast('Perfil: '+perfil().nome);setTimeout(checkMeta,300);
 }
@@ -731,6 +731,9 @@ function vMais(){
   const ws=S.watch.slice(0,15);
   h+='<div class="list" style="margin-top:12px">'+(ws.length?ws.map(w=>{const d=new Date(w.ini);return '<div class="it"><span>'+esc(w.nome)+'<br><span class="small">'+DIA[d.getDay()]+', '+fmtD(key(d))+' · '+pad(d.getHours())+':'+pad(d.getMinutes())+'</span></span><span class="num">'+(w.dur?fmtDur(w.dur):'–')+'<br><span class="small">'+(w.kcal?Math.round(w.kcal)+' kcal':'')+(w.fcMed?' · '+Math.round(w.fcMed)+' bpm':'')+'</span></span></div>'}).join(''):'<div class="empty">Nenhum treino do Watch importado.</div>')+'</div>'+(S.watch.length>15?'<div class="small">e mais '+(S.watch.length-15)+'</div>':'')+'</div>';
   h+='<div class="card"><h3>Backup</h3><p class="sub">Seus dados ficam salvos só neste iPhone. Copie o backup de vez em quando e cole numa nota para não perder nada.</p><div class="row"><button class="btn" data-a="bkCopy">Copiar backup</button><button class="btn" data-a="bkImp">Restaurar</button></div></div>';
+  const nv=S.cfg.nuvem||{};
+  h+='<div class="card"><h3>Backup semanal no Google Drive</h3><p class="sub">'+(nv.url?'Uma vez por semana, ao abrir o app, ele salva uma cópia deste perfil na pasta <b>TreinoApp Backups</b> do seu Google Drive e guarda as 12 últimas.':'Ligue para o app salvar uma cópia deste perfil no seu Google Drive uma vez por semana. Precisa do script do Google, que é configurado uma vez.')+'</p>'+
+    (nv.url?'<div class="small" style="margin-bottom:10px">'+(nv.ult?'Último backup: '+fmtD(key(new Date(nv.ult)))+' às '+pad(new Date(nv.ult).getHours())+':'+pad(new Date(nv.ult).getMinutes()):'Nenhum backup feito ainda')+(nv.erro?' · <span style="color:var(--red)">'+esc(nv.erro)+'</span>':'')+'</div><div class="row"><button class="btn" data-a="nvAgora">Fazer backup agora</button><button class="btn" data-a="nvRest">Restaurar do Drive</button></div><button class="btn ghost wide" style="margin-top:8px" data-a="nvCfg">Configurar</button>':'<button class="btn dark wide" data-a="nvCfg">Configurar</button>')+'</div>';
   h+='<div class="card"><h3>Começar do zero</h3><p class="sub">Apaga fichas, histórico e rotina do perfil atual.</p><button class="btn" style="color:var(--red)" data-a="reset">Apagar tudo</button></div>';
   return h;
 }
@@ -907,6 +910,19 @@ $('#fileHae').addEventListener('change',async ev=>{const fls=[...ev.target.files
   const r=juntarWatch(ws);S.cfg.ultImp=Date.now();mark('main');render();
   toast(r.n||r.u?(r.n?r.n+' treino(s) do Watch importado(s)':'')+(r.n&&r.u?', ':'')+(r.u?r.u+' completado(s)':''):'Nada novo para importar')});
 
+/* ---------- backup no Google Drive ---------- */
+const SEM=7*864e5;let nvBusy=false;
+function aplicarBackup(j){const nv=S.cfg&&S.cfg.nuvem;S=j.S;SES=j.SES||{};S.meses=Object.keys(SES);if(j.IMG&&typeof j.IMG==='object'){IMG=j.IMG;S.imgIds=Object.keys(IMG)}S.imgIds=S.imgIds||[];S.watch=S.watch||[];backfill();S.cfg=S.cfg||{lembrete:true};if(nv)S.cfg.nuvem=Object.assign({},S.cfg.nuvem||{},{url:nv.url,senha:nv.senha});mark('main',...S.meses.map(m=>'s_'+m),...S.imgIds.map(x=>'img_'+x))}
+function nvOk(u){return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)}
+const temHist=()=>Object.values(SES).some(l=>Array.isArray(l)&&l.length);
+async function bkNuvem(auto){const nv=S.cfg.nuvem;if(!nv||!nv.url||nvBusy)return false;if(!temHist()){if(!auto)toast('Ainda não há treinos neste perfil para salvar');return false}nvBusy=true;const pid=P&&P.atual;
+  try{const r=await fetch(nv.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({senha:nv.senha||'',perfil:(perfil()||{}).nome||'perfil',dados:{S,SES,IMG}})});
+    const j=await r.json();if(P&&P.atual!==pid)return false;if(!j.ok)throw new Error(j.erro==='senha'?'senha diferente da do script':'o script recusou');
+    nv.ult=Date.now();delete nv.erro;mark('main');if(view==='mais')render();toast(auto?'Backup semanal salvo no Google Drive':'Backup salvo no Google Drive');return true}
+  catch(e){if(P&&P.atual===pid){nv.erro=e&&e.message&&!/fetch|load|network/i.test(e.message)?e.message:'sem conexão com o Google';lsSave();if(view==='mais')render()}if(!auto)toast('Não consegui salvar no Drive: '+(nv.erro||'erro'));return false}
+  finally{nvBusy=false}}
+function autoBk(){const nv=S&&S.cfg&&S.cfg.nuvem;if(nv&&nv.url&&(!nv.ult||Date.now()-nv.ult>=SEM))bkNuvem(true)}
+
 /* ---------- eventos ---------- */
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-a]');
@@ -996,7 +1012,22 @@ document.addEventListener('click',async ev=>{
   case 'hae':$('#fileHae').click();break;
   case 'bkCopy':{const t=JSON.stringify({S,SES,IMG});try{await navigator.clipboard.writeText(t);toast('Backup copiado')}catch(e){modal('<h2>Backup</h2><p class="sub">Selecione e copie o texto abaixo.</p><textarea readonly>'+esc(t)+'</textarea><div class="mact"><button class="btn pri" data-a="mClose">Fechar</button></div>')}break}
   case 'bkImp':modal('<h2>Restaurar backup</h2><p class="sub">Cole o texto do backup. Isso substitui os dados atuais, incluindo as fotos.</p><textarea id="bkT"></textarea><div class="mact"><button class="btn" data-a="mClose">Cancelar</button><button class="btn pri" data-a="bkOk">Restaurar</button></div>');break;
-  case 'bkOk':{try{const j=JSON.parse($('#bkT').value);if(!j.S||!Array.isArray(j.S.fichas))throw 0;S=j.S;SES=j.SES||{};S.meses=Object.keys(SES);if(j.IMG&&typeof j.IMG==='object'){IMG=j.IMG;S.imgIds=Object.keys(IMG)}S.imgIds=S.imgIds||[];S.watch=S.watch||[];backfill();S.cfg=S.cfg||{lembrete:true};mark('main',...S.meses.map(m=>'s_'+m),...S.imgIds.map(x=>'img_'+x));closeModal();render();toast('Backup restaurado')}catch(e){toast('Texto de backup inválido')}break}
+  case 'bkOk':{try{const j=JSON.parse($('#bkT').value);if(!j.S||!Array.isArray(j.S.fichas))throw 0;aplicarBackup(j);closeModal();render();toast('Backup restaurado')}catch(e){toast('Texto de backup inválido')}break}
+  case 'nvCfg':{const nv=S.cfg.nuvem||{};modal('<h2>Backup no Google Drive</h2><p class="sub">Cole o endereço do script do Google (termina em /exec) e a mesma senha que você escreveu nele.</p><input id="nvU" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(nv.url||'')+'" autocapitalize="off" autocorrect="off"><input id="nvS" placeholder="Senha do script" value="'+esc(nv.senha||'')+'" autocapitalize="off" autocorrect="off" style="margin-top:8px"><div class="mact">'+(nv.url?'<button class="btn" style="color:var(--red)" data-a="nvOff">Desligar</button>':'<button class="btn" data-a="mClose">Cancelar</button>')+'<button class="btn pri" data-a="nvSave">Salvar e testar</button></div>');break}
+  case 'nvSave':{const u=$('#nvU').value.trim(),sn=$('#nvS').value.trim();if(!nvOk(u)){toast('Endereço inválido: precisa ser do script.google.com e terminar em /exec');break}
+    S.cfg.nuvem=Object.assign({},S.cfg.nuvem||{},{url:u,senha:sn});delete S.cfg.nuvem.erro;mark('main');closeModal();render();const pid=P.atual;let j=null;
+    try{const r=await fetch(u+'?senha='+encodeURIComponent(sn)+'&perfil='+encodeURIComponent((perfil()||{}).nome||'perfil'));j=await r.json()}catch(e){toast('Não consegui falar com o Google');break}
+    if(P.atual!==pid)break;if(!j.ok&&j.erro==='senha'){S.cfg.nuvem.erro='senha diferente da do script';lsSave();render();toast('A senha não bate com a do script');break}
+    if(j.ok&&!temHist()){modal('<h2>Achei um backup no Drive</h2><p class="sub">'+esc(j.arquivo||'')+'. Este perfil ainda não tem treinos. Quer trazer os dados do backup para cá?</p><div class="mact"><button class="btn" data-a="mClose">Agora não</button><button class="btn pri" data-a="nvRestOk">Restaurar</button></div>');break}
+    if(temHist())bkNuvem(false);else toast('Conectado ao Drive. O primeiro backup sai quando houver treinos');break}
+  case 'nvOff':delete S.cfg.nuvem;mark('main');closeModal();render();toast('Backup no Drive desligado');break;
+  case 'nvAgora':bkNuvem(false);break;
+  case 'nvRest':modal('<h2>Restaurar do Google Drive?</h2><p class="sub">Isso troca os dados deste perfil pelo backup mais recente do Drive, incluindo as fotos. O que você registrou depois desse backup se perde.</p><div class="mact"><button class="btn" data-a="mClose">Cancelar</button><button class="btn pri" data-a="nvRestOk">Restaurar</button></div>');break;
+  case 'nvRestOk':{const nv=S.cfg.nuvem;closeModal();if(!nv||!nv.url)break;const pid=P.atual;
+    try{const r=await fetch(nv.url+'?senha='+encodeURIComponent(nv.senha||'')+'&perfil='+encodeURIComponent((perfil()||{}).nome||'perfil'));const j=await r.json();
+      if(P.atual!==pid)break;if(!j.ok){toast(j.erro==='vazio'?'Nenhum backup deste perfil no Drive':j.erro==='senha'?'Senha diferente da do script':'O script recusou');break}
+      if(!j.dados||!j.dados.S||!Array.isArray(j.dados.S.fichas)){toast('Backup do Drive inválido');break}
+      aplicarBackup(j.dados);render();toast('Restaurado de '+String(j.arquivo||'backup'))}catch(e){toast('Não consegui falar com o Google')}break}
   case 'reset':modal('<h2>Apagar tudo?</h2><p class="sub">Fichas, histórico, rotina e treinos do Watch serão apagados. Não dá para desfazer, a não ser com um backup.</p><div class="mact"><button class="btn" data-a="mClose">Cancelar</button><button class="btn pri" data-a="resetOk">Apagar tudo</button></div>');break;
   case 'resetOk':{const old=[...S.meses.map(m=>'s_'+m),...S.imgIds.map(x=>'img_'+x)];SES={};IMG={};S={v:1,t:0,exemplo:false,fichas:[],agenda:{},habitos:[],rotina:{},watch:[],meses:[],imgIds:[],ativo:null,cfg:{lembrete:true}};mark('main',...old);closeModal();render();break}
   }
@@ -1008,11 +1039,11 @@ document.addEventListener('change',ev=>{const t=ev.target,ds=t.dataset;
 });
 document.addEventListener('input',ev=>{const t=ev.target,ds=t.dataset;if(ds.a==='inp'&&S.ativo&&S.ativo.exs[ds.e]&&S.ativo.exs[ds.e].cardio){const s=Object.assign({},S.ativo.exs[ds.e].sets[0]);s[ds.f]=num(t.value);const cc=$('#cc'+ds.e);if(cc)cc.innerHTML=cardioLinha(s);return}if(ev.target.id==='bQ'){bQ=ev.target.value;const l=$('#bbody');if(l)l.innerHTML=bBody()}});
 document.addEventListener('submit',ev=>{if(ev.target.id==='popF'){ev.preventDefault();applyPop($('#popI').value);return}if(ev.target.id==='fHab'){ev.preventDefault();const v=$('#nHab').value.trim();if(v){S.habitos.push({id:uid(),nome:v});mark('main');render()}}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else{tickRest();checkMeta()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else{tickRest();checkMeta();autoBk()}});
 
 if(S.ativo)ovOpen=true;
 render();
-connect().finally(()=>setTimeout(()=>{if(mfitCheck())render();if(P&&P.renomear)perfilForm(P.atual);else checkMeta()},300));
+connect().finally(()=>setTimeout(()=>{if(mfitCheck())render();if(P&&P.renomear)perfilForm(P.atual);else checkMeta();autoBk()},300));
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
