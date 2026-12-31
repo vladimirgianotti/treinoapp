@@ -150,7 +150,7 @@ a{color:var(--blue)}
 <button class="tab" data-a="tab" data-v="mais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Ajustes</button>
 </div></nav>
 <input type="file" id="fileImg" accept="image/*" hidden>
-<input type="file" id="fileHae" accept=".json,.csv,application/json,text/csv" hidden>
+<input type="file" id="fileHae" accept=".json,.csv,application/json,text/csv,text/plain" multiple hidden>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -726,7 +726,8 @@ function vMais(){
   let h=topbar('Ajustes','Perfis, Apple Watch e backup');
   h+='<div class="card"><h3>Perfis</h3><p class="sub">Cada pessoa tem as próprias fichas e histórico neste celular.</p><div class="list">'+P.list.map(p=>'<div class="it"><span class="row" style="gap:10px"><span class="pav" style="flex:none;background:'+PCOL[p.cor%PCOL.length]+'">'+esc(p.nome.trim().charAt(0).toUpperCase())+'</span><span>'+esc(p.nome)+(p.id===P.atual?' <span class="small">(atual)</span>':'')+'</span></span><span class="row" style="flex:0 0 auto;gap:6px">'+(p.id===P.atual?'':'<button class="btn sm" data-a="pSel" data-p="'+p.id+'">Usar</button>')+'<button class="btn sm ghost" data-a="pEd" data-p="'+p.id+'">Editar</button></span></div>').join('')+'</div><button class="btn wide" style="margin-top:10px" data-a="pNovo">+ Novo perfil</button></div>';
   h+='<div class="card"><h3>Lembrete do Watch</h3><p class="sub">Ao tocar em Iniciar treino, o app pede para você iniciar o treino no relógio e, ao finalizar, lembra de encerrar.</p><button class="hab" data-a="tLemb"><span class="chk'+(S.cfg.lembrete?' on':'')+'">'+CHK+'</span><span>Lembrar de iniciar e encerrar no Watch</span></button></div>';
-  h+='<div class="card"><h3>Importar do Health Auto Export</h3><p class="sub">No app Health Auto Export, faça um Export manual só de <b>Workouts</b> em JSON (ou CSV), salve em Arquivos e escolha o arquivo aqui. Treinos repetidos são ignorados.</p><button class="btn dark wide" data-a="hae">Escolher arquivo</button>';
+  const ui=S.cfg.ultImp;
+  h+='<div class="card"><h3>Treinos do Apple Watch</h3><p class="sub">O atalho <b>Treinos para o TreinoApp</b> salva um arquivo por dia em <b>iCloud Drive › Atalhos › TreinoApp</b>. Toque abaixo e escolha o arquivo mais novo da pasta, que é o de data mais recente no nome. Cada treino do relógio se junta ao treino do app feito no mesmo horário, e o que já foi importado não entra de novo. Também aceita o arquivo do Health Auto Export.</p><button class="btn dark wide" data-a="hae">Importar arquivo mais recente</button>'+(ui?'<div class="small" style="margin-top:8px">Última importação: '+fmtD(key(new Date(ui)))+' às '+pad(new Date(ui).getHours())+':'+pad(new Date(ui).getMinutes())+'</div>':'');
   const ws=S.watch.slice(0,15);
   h+='<div class="list" style="margin-top:12px">'+(ws.length?ws.map(w=>{const d=new Date(w.ini);return '<div class="it"><span>'+esc(w.nome)+'<br><span class="small">'+DIA[d.getDay()]+', '+fmtD(key(d))+' · '+pad(d.getHours())+':'+pad(d.getMinutes())+'</span></span><span class="num">'+(w.dur?fmtDur(w.dur):'–')+'<br><span class="small">'+(w.kcal?Math.round(w.kcal)+' kcal':'')+(w.fcMed?' · '+Math.round(w.fcMed)+' bpm':'')+'</span></span></div>'}).join(''):'<div class="empty">Nenhum treino do Watch importado.</div>')+'</div>'+(S.watch.length>15?'<div class="small">e mais '+(S.watch.length-15)+'</div>':'')+'</div>';
   h+='<div class="card"><h3>Backup</h3><p class="sub">Seus dados ficam salvos só neste iPhone. Copie o backup de vez em quando e cole numa nota para não perder nada.</p><div class="row"><button class="btn" data-a="bkCopy">Copiar backup</button><button class="btn" data-a="bkImp">Restaurar</button></div></div>';
@@ -887,19 +888,24 @@ function fromJSON(j){const arr=j?.data?.workouts||j?.workouts||(Array.isArray(j)
 function csvRows(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','||ch===';'){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()))}
 function fromCSV(t){const rows=csvRows(t);if(rows.length<2)return [];const H=rows[0].map(h=>h.trim().toLowerCase());
   const f=re=>H.findIndex(h=>re.test(h));
-  const iN=f(/^(workout|type|name|tipo|nome)/),iS=f(/^(start|in[ií]cio)/),iE=f(/^(end|fim)/),iD=f(/^(duration|dura)/),iK=f(/active energy|energia ativa/),iA=f(/(avg|average|m[eé]dia).*heart|heart.*(avg|average)/),iM=f(/max.*heart|heart.*max/);
+  const iN=f(/^(workout|type|name|tipo|nome)/),iS=f(/^(start|in[ií]cio)/),iE=f(/^(end|fim)/),iD=f(/^(duration|dura)/),iK=f(/active energy|energia ativa/),iA=f(/(avg|average|m[eé]dia).*heart|heart.*(avg|average)|^fc.*m[eé]d/),iM=f(/max.*heart|heart.*max|^fc.*m[aá]x/);
   return rows.slice(1).map(r=>{const ini=haeDate(r[iS]),fim=iE>=0?haeDate(r[iE]):NaN;let dur=null;const ds=iD>=0?String(r[iD]||''):'';
     if(ds.includes(':')){const p=ds.split(':').map(Number);dur=p.reduce((a,b)=>a*60+b,0)}else if(ds){dur=num(ds);if(dur!=null&&(/min/.test(H[iD])||dur<600))dur*=60}
     if(dur==null&&isFinite(fim-ini))dur=(fim-ini)/1000;
     return {id:'h'+ini,nome:iN>=0?r[iN]:'Treino',ini,dur,kcal:iK>=0?num(r[iK]):null,fcMed:iA>=0?num(r[iA]):null,fcMax:iM>=0?num(r[iM]):null}}).filter(w=>isFinite(w.ini));
 }
-$('#fileHae').addEventListener('change',ev=>{const fl=ev.target.files[0];ev.target.value='';if(!fl)return;const fr=new FileReader();
-  fr.onload=()=>{let ws=[];const t=String(fr.result);try{ws=t.trim().startsWith('{')||t.trim().startsWith('[')?fromJSON(JSON.parse(t)):fromCSV(t)}catch(e){ws=[]}
-    if(!ws.length){toast('Não achei treinos nesse arquivo');return}
-    const ids=new Set(S.watch.map(w=>w.id)),starts=new Set(S.watch.map(w=>Math.round(w.ini/60000)));let n=0;
-    ws.forEach(w=>{if(ids.has(w.id)||starts.has(Math.round(w.ini/60000)))return;S.watch.push(w);n++});
-    S.watch.sort((a,b)=>b.ini-a.ini);S.watch=S.watch.slice(0,400);mark('main');render();toast(n?n+' treino(s) do Watch importado(s)':'Nada novo para importar')};
-  fr.readAsText(fl)});
+function lerTxt(fl){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result));fr.onerror=()=>res('');fr.readAsText(fl)})}
+function parseWatch(t){try{const x=t.replace(/^\uFEFF/,'').trim();return x.startsWith('{')||x.startsWith('[')?fromJSON(JSON.parse(x)):fromCSV(x)}catch(e){return []}}
+function juntarWatch(ws){let n=0,u=0;const porId=new Map(S.watch.map(w=>[w.id,w])),porMin=new Map(S.watch.map(w=>[Math.round(w.ini/60000),w]));
+  ws.forEach(w=>{const v=porId.get(w.id)||porMin.get(Math.round(w.ini/60000));
+    if(v){let mud=false;['dur','kcal','fcMed','fcMax'].forEach(k=>{if(v[k]==null&&w[k]!=null){v[k]=w[k];mud=true}});if(mud)u++;return}
+    S.watch.push(w);porId.set(w.id,w);porMin.set(Math.round(w.ini/60000),w);n++});
+  S.watch.sort((a,b)=>b.ini-a.ini);S.watch=S.watch.slice(0,400);return {n,u}}
+$('#fileHae').addEventListener('change',async ev=>{const fls=[...ev.target.files].sort((a,b)=>(a.lastModified-b.lastModified)||a.name.localeCompare(b.name));ev.target.value='';if(!fls.length)return;
+  let ws=[];for(const fl of fls)ws=ws.concat(parseWatch(await lerTxt(fl)));
+  if(!ws.length){toast('Não achei treinos nesse arquivo');return}
+  const r=juntarWatch(ws);S.cfg.ultImp=Date.now();mark('main');render();
+  toast(r.n||r.u?(r.n?r.n+' treino(s) do Watch importado(s)':'')+(r.n&&r.u?', ':'')+(r.u?r.u+' completado(s)':''):'Nada novo para importar')});
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',async ev=>{
